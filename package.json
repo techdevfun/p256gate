@@ -1,0 +1,45 @@
+{
+  "author": "TECHDEV",
+  "bin": {
+    "p256gate": "./dist/cli.js"
+  },
+  "description": "Answer whether a TLS chain hits Chrome's 15 March 2027 P-256 CA deadline, in one command. Zero dependencies, 100% local, read-only.",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.5",
+    "eslint": "^10.15.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "cli",
+    "security",
+    "tls",
+    "pki",
+    "certificates",
+    "devtools",
+    "typescript",
+    "p256gate"
+  ],
+  "license": "MIT",
+  "name": "p256gate",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/techdevfun/p256gate.git"
+  },
+  "scripts": {
+    "build": "tsc",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.js\" \"scripts/**/*.js\" \"eslint.config.js\"",
+    "lint": "eslint . && prettier --check \"src/**/*.ts\" \"test/**/*.js\" \"scripts/**/*.js\" \"eslint.config.js\"",
+    "preflight": "node scripts/preflight.js",
+    "test": "npm run build && node --test test/unit.test.js test/e2e.test.js",
+    "test:live": "node --test test/live.test.js"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

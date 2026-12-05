@@ -1,0 +1,1 @@
+{"expectedVerdict":"AT-RISK","label":"SYNTHETIC","note":"Leaf RSA + intermediate EC P-256 + root RSA. Expected AT-RISK: the intermediate is a CA key using ECDSA P-256, which is the Chrome trigger even though the leaf is RSA.","provenance":"synthetic, generated with openssl 2026-12-05 for p256gate 0.1.0 e2e/demo; no real host data"}

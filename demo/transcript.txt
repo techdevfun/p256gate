@@ -1,0 +1,75 @@
+# p256gate demo - real CLI output
+# (init -> audit AT-RISK chain -> audit SAFE chain -> audit recorded CA bundle -> check gate -> explain chrome)
+
+$ p256gate init demo-gate
+created demo-gate/p256gate.json
+created demo-gate/p256gate.config.json
+
+$ cd demo-gate
+
+$ p256gate audit --file ../examples/chain-at-risk-intermediate/chain.pem
+p256gate 0.1.0 - Chrome P-256 CA deadline 2027-03-15
+target: ../examples/chain-at-risk-intermediate/chain.pem (file)
+countdown: 100 days to 2027-03-15
+
+chain:
+  leaf          www.example.test                 RSA 2048  ecdsa-with-SHA256  validTo Dec  5 07:56:18 2027 GMT
+  intermediate  Example Intermediate CA - P-256  EC P-256  sha256WithRSAEncryption  validTo Dec  4 07:56:18 2031 GMT
+  root          Example Root CA - RSA            RSA 2048  sha256WithRSAEncryption  validTo Dec  2 07:56:18 2036 GMT
+
+- 1 CA key(s) in the chain use ECDSA P-256: Example Intermediate CA - P-256
+Verdict: AT-RISK
+exit: 1
+
+$ p256gate audit --file ../examples/chain-safe-leaf-p256/chain.pem
+p256gate 0.1.0 - Chrome P-256 CA deadline 2027-03-15
+target: ../examples/chain-safe-leaf-p256/chain.pem (file)
+countdown: 100 days to 2027-03-15
+
+chain:
+  leaf          www.example.test                 EC P-256  ecdsa-with-SHA256  validTo Dec  5 07:56:18 2027 GMT
+  intermediate  Example Intermediate CA - P-384  EC P-384  sha256WithRSAEncryption  validTo Dec  4 07:56:18 2031 GMT
+  root          Example Root CA - RSA            RSA 2048  sha256WithRSAEncryption  validTo Dec  2 07:56:18 2036 GMT
+
+- no CA key in the chain uses ECDSA P-256
+- leaf key uses ECDSA P-256: not the Chrome trigger (only CA keys are), but Google recommends moving server keys off P-256
+Verdict: SAFE
+
+$ p256gate audit --ca-bundle ../examples/ca-bundle-recorded/bundle.pem
+p256gate 0.1.0 - Chrome P-256 CA deadline 2027-03-15
+target: ../examples/ca-bundle-recorded/bundle.pem (ca-bundle)
+countdown: 100 days to 2027-03-15
+
+bundle: 4 certs, 4 CA certs, 3 P-256 CA roots
+  P-256 CA  Amazon Root CA 3  validTo May 26 00:00:00 2040 GMT
+  P-256 CA  GlobalSign  validTo Jan 19 03:14:07 2038 GMT
+  P-256 CA  e-Szigno Root CA 2017  validTo Aug 22 12:07:06 2042 GMT
+
+- 3 CA root(s) in this bundle use ECDSA P-256 and would stop being trusted by Chrome on 2027-03-15: Amazon Root CA 3, GlobalSign, e-Szigno Root CA 2017
+Verdict: AT-RISK
+exit: 1
+
+$ cd ..
+
+$ p256gate check --config demo-gate/p256gate.json
+p256gate check - 2 target(s), deadline 2027-03-15 (100 days left)
+  UNKNOWN  example.com (intercepted chain)
+  AT-RISK  examples/chain-at-risk-intermediate/chain.pem - P-256 CA: Example Intermediate CA - P-256
+GATE FAIL
+exit: 1
+
+$ p256gate explain chrome
+Chrome and the P-256 CA deadline
+
+As of March 15, 2027, Chrome intends to stop trusting Certification Authority (CA) keys using ECDSA P-256 (secp256r1).
+Websites whose certificates chain to a P-256 CA will need a new certificate to stay trusted by default in Chrome.
+The new certificate must be issued by a CA that does not use an ECDSA P-256 key, ideally one that is CNSA 1.0 compliant.
+After that date, Chrome will display a full-page interstitial to users visiting sites using TLS certificates that chain to an ECDSA P-256 CA.
+
+What triggers it: a CA key in the chain (intermediate or root), not the leaf key of the site itself.
+What it is not: no one has publicly said P-256 is broken, and Chrome's announcement claims no such attack exists.
+Wording note: Chrome says it "intends to" stop trusting these keys. The announcement names no browser version, platform, or enterprise exception.
+Google says it has communicated with all CAs using impacted keys.
+
+Source: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+Verified: 2026-12-05
